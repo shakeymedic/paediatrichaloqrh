@@ -37,7 +37,7 @@ const groups = [...document.querySelectorAll('.toc-group')].map((g) => {
   return {
     name: text(header),
     colour: colour ? `var(${colour[1]})` : 'var(--grey-header)',
-    darkText: /color:\s*black/.test(header.getAttribute('style') || ''),
+    darkText: !!colour && /color:\s*black/.test(header.getAttribute('style') || ''),
     items: [...g.querySelectorAll('.toc-item')].map((li) => {
       const [nameSpan, pgSpan] = [...li.children].filter((c) => c.tagName === 'SPAN');
       const trolley = !!li.querySelector('.toc-icon');

@@ -8,6 +8,11 @@
     document.querySelectorAll('[data-pdf]').forEach(function (a) { a.removeAttribute('download'); });
   }
 
+  // Wide tables scroll sideways on phones: let the keyboard reach and scroll them too
+  document.querySelectorAll('.page table').forEach(function (t) {
+    if (t.scrollWidth > t.clientWidth) t.tabIndex = 0;
+  });
+
   // Search on the home page (matches procedure names and the full text of both cards)
   var q = document.getElementById('q');
   if (q) {
