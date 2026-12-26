@@ -179,3 +179,9 @@ Jake asked for every cited source to be read before publishing, and for any chan
   - C06: the "large, clear CTM" condition and the 5.0–6.0 tube size rested on the STPN 2026 guidance, which blocks automated access. Reverted to 6.0 cuffed and an age-only rule. Kept: "over 8 years" (NWTS: the cricothyroid membrane will not take even the smallest tube until after 8 years), Shiley 3.5 neo under 8 / 4.5 paed 8–16 (NWTS), removal of the adult 10–15 cm bougie depth.
   - C08: the neonatal and infant depth figures (Leicester and KSS documents could not be opened). Reverted to the old note; kept "formulae over 1 year only".
   - C18: ">10%" (Northern Burn Care Network document could not be opened). Reverted to "≥10%".
+
+## Sources read in Chrome and applied (26 Dec 2026, owner approved)
+
+- **C06, tube size:** [STPN 2026 eFONA guidance](https://stpn.uk/wp-content/uploads/2026/02/STPN-Emergency-Front-of-Neck-Access-Guidance.pdf), p. 5 equipment table, lists a 5.0 or 6.0 mm cuffed tube above 8 years. The cards now say 5.0–6.0 cuffed. "Large, clear CTM" was not added: STPN does not say it.
+- **C08, neonates:** [KSS neonatal airway guideline](https://neonatalnetworkssoutheast.nhs.uk/wp-content/uploads/2023/04/Neonatal-Airway.pdf), Appendices 1 and 2: 2.5 mm under 1 kg, 4.0 mm over 3 kg, depth weight (kg) + 6 cm. Added to the neonate note. Its review date (December 2025) has passed. Infant depths (Leicester) still not added: that document would not load.
+- Still unread: APAGBI trauma manual (human check), Northern burns document (404), NWCSP tool (error page).
