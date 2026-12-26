@@ -5,6 +5,7 @@
   "scripts": {
     "build": "node build/build.mjs",
     "pdf": "node build/pdf.mjs",
+    "test": "npm run build && node --test test/web.test.mjs",
     "serve": "npx --yes serve@14 dist"
   },
   "repository": {

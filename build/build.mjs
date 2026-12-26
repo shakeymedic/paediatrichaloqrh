@@ -218,8 +218,8 @@ writeFileSync(join(dist, 'index.html'), layout({
 ${cards}
 <section class="group extras">
   <ul class="proc-list">
-    <li><a class="proc-card" href="debrief.html" style="--accent:#2e7d32"><span class="proc-name">STOP 5 Hot Debrief</span><span class="proc-sub">After the event, before the team disperses</span></a></li>
-    <li><a class="proc-card" href="booklet.html" style="--accent:#333"><span class="proc-name">Full printable booklet</span><span class="proc-sub">All ${pages.length} A4 pages, as printed</span></a></li>
+    <li data-search="stop 5 hot debrief after the event before the team disperses"><a class="proc-card" href="debrief.html" style="--accent:#2e7d32"><span class="proc-name">STOP 5 Hot Debrief</span><span class="proc-sub">After the event, before the team disperses</span></a></li>
+    <li data-search="full printable booklet print all a4 pages"><a class="proc-card" href="booklet.html" style="--accent:#333"><span class="proc-name">Full printable booklet</span><span class="proc-sub">All ${pages.length} A4 pages, as printed</span></a></li>
   </ul>
 </section>`,
 }));
@@ -263,12 +263,29 @@ writeFileSync(join(dist, 'debrief.html'), layout({
   body: `<nav class="crumbs"><a href="./">All procedures</a></nav><section class="sheet">${debriefHtml}</section>`,
 }));
 
-// Printable booklet: the master file, with local fonts and a way back to the website.
+// Printable booklet: the master file, with local fonts, a way back to the website, buttons that sit
+// above the pages on phones, and tick-boxes that also work from the keyboard (the click is the booklet's own).
+const bookletKeys = `<script>
+    document.querySelectorAll('.checklist-item').forEach(item => {
+        const box = item.querySelector('.checkbox');
+        if (!box) return;
+        const sync = () => item.setAttribute('aria-checked', box.classList.contains('checked'));
+        item.setAttribute('role', 'checkbox');
+        item.tabIndex = 0;
+        sync();
+        item.addEventListener('click', sync);
+        item.addEventListener('keydown', e => {
+            if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); item.click(); }
+        });
+    });
+</script>
+`;
 const booklet = source
   .replace(/<link rel="preconnect"[^>]*>\s*/g, '')
   .replace(/<link href="https:\/\/fonts\.googleapis\.com[^>]*>/, '<link rel="stylesheet" href="assets/fonts.css">')
   .replace('<button class="print-btn"', `<a class="print-btn back-btn" href="./" style="right:auto;left:20px;text-decoration:none">← Paediatric HALO QRH home</a>\n    <button class="print-btn"`)
-  .replace('</head>', '<link rel="icon" type="image/png" href="icons/icon-192.png">\n<style>@media print{.back-btn{display:none!important}}</style>\n</head>');
+  .replace('</head>', '<link rel="icon" type="image/png" href="icons/icon-192.png">\n<style>@media print{.back-btn{display:none!important}}@media screen and (max-width:600px){.print-btn{position:static;display:inline-block;margin:10px 0 0 10px}}</style>\n</head>')
+  .replace('</body>', `${bookletKeys}</body>`);
 writeFileSync(join(dist, 'booklet.html'), booklet);
 
 // PWA manifest and offline service worker.

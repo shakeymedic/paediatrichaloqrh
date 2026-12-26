@@ -29,6 +29,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 16px; }
 .pdf-btn:hover { background: #9a1515; }
 .pdf-btn svg { width: 28px; height: 28px; flex-shrink: 0; }
 .pdf-btn small { display: block; font-weight: 600; font-size: 13px; opacity: .9; }
+.pdf-note { margin: 0 0 16px; padding: 12px 14px; background: #fff3e0; border-left: 6px solid #b71c1c; border-radius: 8px; font-size: 16px; line-height: 1.45; }
 .ghost-btn { display: inline-flex; align-items: center; padding: 12px 18px; border: 2px solid var(--brand); border-radius: 10px; font-weight: 700; text-decoration: none; }
 .meta { margin: 14px 0 0; color: var(--muted); font-size: 13px; font-family: ui-monospace, monospace; }
 
@@ -129,10 +130,16 @@ main { max-width: 1080px; margin: 0 auto; padding: 16px; }
   .appbar, .adult-strip, .tabs, .pager, .crumbs, .site-footer, .search, .hero-actions { display: none !important; }
   .sheet[hidden] { display: block !important; }
   body.web { background: #fff; }
+  /* Printing one web card uses the larger web text, so let it run on to more sheets: the booklet's fixed A4 pages would cut it off */
+  @page { margin: 10mm; }
+  html, body.web { width: auto; }
+  main { max-width: none; padding: 0; }
+  .web .page { width: auto !important; height: auto !important; max-height: none !important; overflow: visible !important; page-break-inside: auto; break-inside: auto; }
+  .sheet + .sheet { break-before: page; }
 }
 
 /* Full-size diagram viewer (tap a diagram) */
-.fig-zoom { position: fixed; inset: 0; z-index: 100; background: #fff; overflow: auto; -webkit-overflow-scrolling: touch; padding: 56px 8px 16px; }
+.fig-zoom { position: fixed; inset: 0; box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; z-index: 100; background: #fff; overflow: auto; -webkit-overflow-scrolling: touch; padding: 56px 8px 16px; }
 .fig-zoom img { display: block; width: auto; max-width: none; height: auto; min-width: 100%; }
 .fig-zoom-close { position: fixed; top: 8px; right: 8px; z-index: 101; font-family: inherit; font-size: 16px; font-weight: 600; line-height: 1; padding: 10px 16px; border-radius: 8px; border: 1px solid #ccc; background: #fff; color: #222; }
 
@@ -140,4 +147,5 @@ main { max-width: 1080px; margin: 0 auto; padding: 16px; }
 @media screen and (max-width: 760px) {
   .web .page table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .web .page table td, .web .page table th { min-width: 88px; }
+  .web .page table + div { flex-direction: column; } /* the row of boxes under the table */
 }

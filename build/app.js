@@ -6,6 +6,25 @@
     document.documentElement.classList.add('in-app');
     // Android's WebView ignores download links; as a plain link the app catches it and saves the PDF itself
     document.querySelectorAll('[data-pdf]').forEach(function (a) { a.removeAttribute('download'); });
+  } else {
+    // Browsers do not pass download links to the service worker, so with no signal the button would just fail:
+    // open the copy saved on this device if there is one, otherwise say what to do
+    document.querySelectorAll('[data-pdf]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (navigator.onLine) return;
+        e.preventDefault();
+        fetch(a.href).then(function (res) { return res.ok; }, function () { return false; }).then(function (saved) {
+          if (saved) { location.href = a.href; return; }
+          if (document.querySelector('.pdf-note')) return;
+          var note = document.createElement('p');
+          note.className = 'pdf-note';
+          note.setAttribute('role', 'alert');
+          note.innerHTML = 'The PDF is not saved on this device and needs signal to download. <a href="booklet.html">Open the full booklet instead</a>, which works with no signal.';
+          document.getElementById('main').prepend(note);
+          note.scrollIntoView({ block: 'center' });
+        });
+      });
+    });
   }
 
   // Wide tables scroll sideways on phones: let the keyboard reach and scroll them too
@@ -28,7 +47,6 @@
         if (ok) shown++;
       });
       document.querySelectorAll('.group').forEach(function (g) {
-        if (g.classList.contains('extras')) { g.hidden = terms.length > 0; return; }
         g.hidden = !g.querySelector('[data-search]:not([hidden])');
       });
       none.hidden = shown > 0;
@@ -37,11 +55,15 @@
 
   // Prepare / Action tabs; #action in the address opens the action card directly
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-tab]'));
+  var bar = document.querySelector('.tabs');
   function show(name, push) {
     tabs.forEach(function (t) {
       var on = t.getAttribute('data-tab') === name;
       t.setAttribute('aria-selected', on ? 'true' : 'false');
-      document.getElementById(t.getAttribute('data-tab')).hidden = !on;
+      var card = document.getElementById(t.getAttribute('data-tab'));
+      card.hidden = !on;
+      // Scrolling to a card stops below the two sticky bars, so its heading and first step are never behind them
+      card.style.scrollMarginTop = parseFloat(getComputedStyle(bar).top) + bar.offsetHeight + 'px';
     });
     if (push) history.replaceState(null, '', name === 'action' ? '#action' : location.pathname + location.search);
   }
@@ -49,8 +71,8 @@
     tabs.forEach(function (t) {
       t.addEventListener('click', function () {
         show(t.getAttribute('data-tab'), true);
-        var top = document.querySelector('.tabs').getBoundingClientRect().top + window.scrollY - 60;
-        if (window.scrollY > top) window.scrollTo(0, top);
+        var card = document.getElementById(t.getAttribute('data-tab'));
+        if (card.getBoundingClientRect().top < bar.getBoundingClientRect().bottom) card.scrollIntoView();
       });
     });
     show(location.hash === '#action' ? 'action' : 'prepare', false);
@@ -74,13 +96,19 @@
     });
   });
 
-  // Diagrams: tap to open full size, so multi-panel figures can be panned and read on a phone
+  // Diagrams: tap (or press Enter or Space) to open full size, so multi-panel figures can be panned and read on a phone.
+  // A modal dialog keeps the keyboard inside the viewer, closes on Escape and returns focus to the diagram.
   document.querySelectorAll('.diagram-img').forEach(function (img) {
     img.style.cursor = 'zoom-in';
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', 'Enlarge diagram: ' + (img.alt || 'Diagram'));
+    img.addEventListener('keydown', function (e) {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); img.click(); }
+    });
     img.addEventListener('click', function () {
-      var box = document.createElement('div');
+      var box = document.createElement('dialog');
       box.className = 'fig-zoom';
-      box.setAttribute('role', 'dialog');
       box.setAttribute('aria-label', img.alt || 'Diagram');
       var close = document.createElement('button');
       close.type = 'button';
@@ -91,12 +119,11 @@
       big.alt = img.alt;
       box.appendChild(close);
       box.appendChild(big);
-      function shut() { box.remove(); document.removeEventListener('keydown', esc); }
-      function esc(e) { if (e.key === 'Escape') shut(); }
-      close.addEventListener('click', shut);
-      document.addEventListener('keydown', esc);
+      close.addEventListener('click', function () { box.close(); });
+      box.addEventListener('close', function () { box.remove(); });
       document.body.appendChild(box);
-      close.focus();
+      img.focus({ preventScroll: true });
+      box.showModal();
     });
   });
 
