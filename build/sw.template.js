@@ -12,6 +12,12 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('paedsqrh-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
+// The PDF is too big to save on install, so with no signal and no saved copy, say so and offer the offline booklet.
+const pdfUnavailable = () => new Response(`<!DOCTYPE html><html lang="en-GB"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PDF not saved on this device</title></head>
+<body style="font:18px/1.5 system-ui,sans-serif;max-width:34em;margin:2em auto;padding:0 1em"><h1>PDF not saved on this device</h1>
+<p>The PDF needs signal to download. <a href="booklet.html">Open the full booklet instead</a>, which works with no signal.</p><p><a href="./">All procedures</a></p></body></html>`,
+{ status: 503, statusText: 'Offline', headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
@@ -21,7 +27,7 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(fetch(req).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match(isPage ? './' : req))));
+    }).catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || (isPdf ? pdfUnavailable() : caches.match('./')))));
     return;
   }
   e.respondWith(caches.match(req).then((r) => r || fetch(req)));

@@ -25,5 +25,6 @@ npm ci
 npm run build                      # dist/
 npx playwright install chromium    # once
 npm run pdf && npm run build       # refresh the PDF too
+npm test                           # build, then check dist/ in a browser (CHROMIUM_PATH picks another Chrome)
 npm run serve                      # preview dist/
 ```
