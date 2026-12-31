@@ -40,12 +40,11 @@ const groups = [...document.querySelectorAll('.toc-group')].map((g) => {
     darkText: !!colour && /color:\s*black/.test(header.getAttribute('style') || ''),
     items: [...g.querySelectorAll('.toc-item')].map((li) => {
       const [nameSpan, pgSpan] = [...li.children].filter((c) => c.tagName === 'SPAN');
-      const trolley = !!li.querySelector('.toc-icon');
       const name = text(nameSpan).replace('🧰', '').trim();
       // "Pg 4–5" is a two-page procedure; "Pg 30" is a one-page reference card.
       const m = text(pgSpan).match(/(\d+)(?:\s*[-–]\s*(\d+))?/);
       if (!m) throw new Error(`No page numbers for contents item "${name}"`);
-      return { name, trolley, pages: m[2] ? [Number(m[1]), Number(m[2])] : [Number(m[1])] };
+      return { name, pages: m[2] ? [Number(m[1]), Number(m[2])] : [Number(m[1])] };
     }),
   };
 });
@@ -171,7 +170,7 @@ ${body}
 <footer class="site-footer">
   <p><strong>Clinical disclaimer.</strong> These guides are cognitive aids for trained medical professionals. They do not replace clinical judgement. Guidelines are subject to change.</p>
   <p>${esc(edition)}, ${esc(version)}${reviewDue ? `. Review due ${esc(reviewDue)}` : ''}. Based on DAS, RCOG and Resuscitation Council UK guidance.</p>
-  <p><a href="guide.html">How to use this guide</a> · <a href="booklet.html">Printable booklet</a> · <a href="https://emevidence.org" rel="noopener">EM Evidence</a> · Feedback: <a href="mailto:jake.turner@uhb.nhs.uk">jake.turner@uhb.nhs.uk</a></p>
+  <p><a href="guide.html">How to use this guide</a> · <a href="booklet.html">Printable booklet</a> · <a href="https://emevidence.org" rel="noopener">EM Evidence</a> · Feedback: <a href="mailto:hello@emevidence.org">hello@emevidence.org</a></p>
 </footer>
 <script src="assets/app.js"></script>
 </body>
@@ -187,7 +186,6 @@ const cards = groups.map((g) => `
       <li data-search="${esc(p.name.toLowerCase() + ' ' + p.searchText)}">
         <a class="proc-card" href="${p.slug}.html" style="--accent:${p.colour}">
           <span class="proc-name">${esc(p.name)}</span>
-          ${p.trolley ? '<span class="trolley" title="Kit in the HALO trolley">🧰 HALO trolley</span>' : ''}
           <span class="proc-sub">${esc(p.actionLabel)}</span>
         </a>
       </li>`).join('')}
@@ -214,7 +212,6 @@ writeFileSync(join(dist, 'index.html'), layout({
   <input id="q" type="search" placeholder="Search procedures, drugs or kit" autocomplete="off">
   <p id="no-results" hidden>No procedure matches that search.</p>
 </div>
-<p class="key">🧰 = kit located in the HALO trolley</p>
 ${cards}
 <section class="group extras">
   <ul class="proc-list">
